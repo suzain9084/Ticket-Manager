@@ -7,9 +7,8 @@ service deployments. Set `MONGODB_URI` and `JWT_SECRET` in `.env` before
 starting it. For a hosted deploy, point `MONGODB_URI` at a MongoDB Atlas
 cluster (`mongodb+srv://...`) and allow the host in Atlas Network Access.
 Keep `JWT_SECRET` consistent with the API gateway and other services that
-verify its tokens. Create agent accounts through a trusted administrative
-process by setting their database `role` to `agent`; public registration
-always creates a regular user.
+verify its tokens. Public registration accepts an optional `role` of `user`
+or `agent` and defaults to `user` when the role is omitted.
 
 Create `.env` from `.env.example`, then install dependencies and run (Node.js
 20.19 or newer is required):
@@ -40,5 +39,6 @@ Ticket fields are `title`, `description`, `category`, `priority` (`low`,
 `closed`), `createdBy`, `assignedTo`, `createdAt`, and `updatedAt`.
 `createdBy` is assigned by the service from the authenticated identity.
 `assignedTo` can be set to a regular user's MongoDB ID or `null` by an agent.
-Registration requires `name`, `username`, and `password`; the password is
-stored as `password_hash` using bcrypt and public responses never include it.
+Registration requires `name`, `username`, and `password`, and may include
+`role` (`user` or `agent`). The password is stored as `password_hash` using
+bcrypt and public responses never include it.

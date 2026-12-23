@@ -5,10 +5,12 @@ import { Sparkles } from 'lucide-react'
 import { toast } from 'sonner'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { errorMessage, useAuth } from '../lib/auth'
+import type { UserRole } from '../lib/types'
 
 export function AuthPage() {
   const { user, login, register } = useAuth()
   const [mode, setMode] = useState<'login' | 'register'>('login')
+  const [role, setRole] = useState<UserRole>('user')
   const [name, setName] = useState('')
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
@@ -25,7 +27,7 @@ export function AuthPage() {
       if (mode === 'login') {
         await login(username, password)
       } else {
-        await register(name, username, password)
+        await register(name, username, password, role)
       }
     } catch (error) {
       toast.error(errorMessage(error))
@@ -113,18 +115,51 @@ export function AuthPage() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {mode === 'register' ? (
-              <label className="block space-y-2">
-                <span className="text-xs font-semibold uppercase tracking-[0.16em] text-black/50 dark:text-white/50">
-                  Full name
-                </span>
-                <input
-                  className={fieldClass}
-                  value={name}
-                  onChange={(event) => setName(event.target.value)}
-                  required
-                  maxLength={100}
-                />
-              </label>
+              <>
+                <div className="space-y-2">
+                  <span className="text-xs font-semibold uppercase tracking-[0.16em] text-black/50 dark:text-white/50">
+                    Account type
+                  </span>
+                  <div className="grid grid-cols-2 rounded-2xl bg-black/5 p-1 dark:bg-white/5">
+                    {(
+                      [
+                        ['user', 'User'],
+                        ['agent', 'Agent'],
+                      ] as const
+                    ).map(([value, label]) => (
+                      <button
+                        key={value}
+                        type="button"
+                        onClick={() => setRole(value)}
+                        className={`rounded-xl px-3 py-2 text-sm font-semibold transition ${
+                          role === value
+                            ? 'bg-white text-ink shadow-sm dark:bg-teal-400 dark:text-teal-950'
+                            : 'text-black/55 dark:text-white/55'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="text-xs leading-5 text-black/50 dark:text-white/50">
+                    {role === 'agent'
+                      ? 'Agents can view every ticket, assign work, and update status.'
+                      : 'Users can open tickets and follow their own requests.'}
+                  </p>
+                </div>
+                <label className="block space-y-2">
+                  <span className="text-xs font-semibold uppercase tracking-[0.16em] text-black/50 dark:text-white/50">
+                    Full name
+                  </span>
+                  <input
+                    className={fieldClass}
+                    value={name}
+                    onChange={(event) => setName(event.target.value)}
+                    required
+                    maxLength={100}
+                  />
+                </label>
+              </>
             ) : null}
             <label className="block space-y-2">
               <span className="text-xs font-semibold uppercase tracking-[0.16em] text-black/50 dark:text-white/50">
@@ -158,7 +193,13 @@ export function AuthPage() {
               disabled={submitting}
               className="inline-flex w-full items-center justify-center rounded-2xl bg-teal-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-teal-600 disabled:opacity-60 dark:bg-teal-400 dark:text-teal-950"
             >
-              {submitting ? 'Please wait…' : mode === 'login' ? 'Enter the desk' : 'Create account'}
+              {submitting
+                ? 'Please wait…'
+                : mode === 'login'
+                  ? 'Enter the desk'
+                  : role === 'agent'
+                    ? 'Create agent account'
+                    : 'Create account'}
             </button>
           </form>
         </motion.section>

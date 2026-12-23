@@ -7,6 +7,7 @@ import type {
   TicketListParams,
   TicketListResponse,
   TicketStats,
+  UserRole,
 } from './types'
 
 const PRODUCTION_API_URL = 'https://ticket-api-gateway.onrender.com'
@@ -79,7 +80,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 }
 
 export const api = {
-  register(body: { name: string; username: string; password: string }) {
+  register(body: { name: string; username: string; password: string; role: UserRole }) {
     return request<AuthResponse>('/api/auth/register', {
       method: 'POST',
       body: JSON.stringify(body),

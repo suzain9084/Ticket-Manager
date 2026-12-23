@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { User, type UserRole } from '../models/user';
+import { User, userRoles, type UserRole } from '../models/user';
 import { AppError } from './appError';
 
 export interface AuthClaims {
@@ -61,19 +61,23 @@ export async function register(input: unknown) {
     !/^[a-zA-Z0-9_.-]{3,50}$/.test(body.username.trim()) ||
     typeof body.password !== 'string' ||
     body.password.length < 8 ||
-    body.password.length > 128
+    body.password.length > 128 ||
+    (body.role !== undefined &&
+      (typeof body.role !== 'string' || !userRoles.includes(body.role as UserRole)))
   ) {
     throw new AppError(
       400,
-      'Provide a name, a username (3-50 letters, numbers, ".", "_" or "-"), and a password (8-128 characters)'
+      'Provide a name, a username (3-50 letters, numbers, ".", "_" or "-"), a password (8-128 characters), and a role of "user" or "agent"'
     );
   }
+
+  const role: UserRole = body.role === 'agent' ? 'agent' : 'user';
 
   const user = await User.create({
     name: body.name.trim(),
     username: body.username.trim().toLowerCase(),
     password_hash: await bcrypt.hash(body.password, 12),
-    role: 'user'
+    role
   });
 
   return { token: createToken(user._id.toString(), user.role), user: toPublicUser(user) };

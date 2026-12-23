@@ -9,13 +9,13 @@ import {
 } from 'react'
 import { toast } from 'sonner'
 import { api, ApiError, getStoredToken, setStoredToken } from './api'
-import type { PublicUser } from './types'
+import type { PublicUser, UserRole } from './types'
 
 interface AuthContextValue {
   user: PublicUser | null
   loading: boolean
   login: (username: string, password: string) => Promise<void>
-  register: (name: string, username: string, password: string) => Promise<void>
+  register: (name: string, username: string, password: string, role: UserRole) => Promise<void>
   logout: () => void
 }
 
@@ -49,12 +49,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     toast.success(`Welcome back, ${result.user.name}`)
   }, [])
 
-  const register = useCallback(async (name: string, username: string, password: string) => {
-    const result = await api.register({ name, username, password })
-    setStoredToken(result.token)
-    setUser(result.user)
-    toast.success('Account created. Your desk is ready.')
-  }, [])
+  const register = useCallback(
+    async (name: string, username: string, password: string, role: UserRole) => {
+      const result = await api.register({ name, username, password, role })
+      setStoredToken(result.token)
+      setUser(result.user)
+      toast.success(
+        result.user.role === 'agent'
+          ? 'Agent account created. The queue is ready.'
+          : 'Account created. Your desk is ready.',
+      )
+    },
+    [],
+  )
 
   const logout = useCallback(() => {
     setStoredToken(null)
