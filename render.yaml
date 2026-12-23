@@ -1,0 +1,42 @@
+services:
+  - type: web
+    name: ticket-user-app
+    runtime: node
+    plan: free
+    rootDir: backend/user_app
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22.18.0"
+      - key: JWT_SECRET
+        sync: false
+      - key: MONGODB_URI
+        sync: false
+
+  - type: web
+    name: ticket-api-gateway
+    runtime: node
+    plan: free
+    rootDir: backend/apigateway
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22.18.0"
+      - key: JWT_SECRET
+        sync: false
+      - key: USER_APP_URL
+        fromService:
+          type: web
+          name: ticket-user-app
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: AGENT_APP_URL
+        fromService:
+          type: web
+          name: ticket-user-app
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: FRONTEND_ORIGINS
+        sync: false

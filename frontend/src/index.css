@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+  --color-ink: #10211d;
+  --color-mist: #f4f1ea;
+  --color-foam: #e7f3ee;
+  --color-tide: #0f766e;
+  --color-tide-bright: #14b8a6;
+  --color-ember: #c2410c;
+  --color-gold: #d97706;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: #f4f1ea;
+  color: #10211d;
+}
+
+.dark body {
+  background: #071311;
+  color: #e8f4ef;
+}
+
+#root {
+  min-height: 100svh;
+}
+
+::selection {
+  background: rgba(20, 184, 166, 0.28);
+}
