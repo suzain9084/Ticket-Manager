@@ -12,8 +12,9 @@ import type {
 const PRODUCTION_API_URL = 'https://ticket-api-gateway.onrender.com'
 const LOCAL_API_URL = 'http://localhost:3000'
 const API_URL = (
-  import.meta.env.VITE_API_URL ??
-  (import.meta.env.PROD ? PRODUCTION_API_URL : LOCAL_API_URL)
+  import.meta.env.PROD
+    ? PRODUCTION_API_URL
+    : (import.meta.env.VITE_API_URL ?? LOCAL_API_URL)
 ).replace(/\/$/, '')
 const TOKEN_KEY = 'lumen.token'
 
