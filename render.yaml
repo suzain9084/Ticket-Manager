@@ -29,14 +29,8 @@ services:
       - key: JWT_SECRET
         sync: false
       - key: USER_APP_URL
-        fromService:
-          type: web
-          name: ticket-user-app
-          envVarKey: RENDER_EXTERNAL_URL
+        value: https://ticket-user-app.onrender.com
       - key: AGENT_APP_URL
-        fromService:
-          type: web
-          name: ticket-user-app
-          envVarKey: RENDER_EXTERNAL_URL
+        value: https://ticket-user-app.onrender.com
       - key: FRONTEND_ORIGINS
-        sync: false
+        value: https://ticket-manager-zeta.vercel.app,http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173

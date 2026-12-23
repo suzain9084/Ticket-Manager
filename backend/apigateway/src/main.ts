@@ -26,8 +26,32 @@ function isUserRole(role: unknown): role is UserRole {
   return role === 'user' || role === 'agent';
 }
 
-function readServiceUrl(name: string, fallback: string): string {
-  const value = process.env[name] ?? fallback;
+const PRODUCTION_USER_APP_URL = 'https://ticket-user-app.onrender.com';
+const LOCAL_USER_APP_URL = 'http://localhost:3001';
+
+function isHostedEnvironment(): boolean {
+  return process.env.RENDER === 'true' || process.env.NODE_ENV === 'production';
+}
+
+function isLoopbackUrl(value: string): boolean {
+  try {
+    const hostname = new URL(value).hostname;
+    return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1';
+  } catch {
+    return false;
+  }
+}
+
+function defaultServiceUrl(): string {
+  return isHostedEnvironment() ? PRODUCTION_USER_APP_URL : LOCAL_USER_APP_URL;
+}
+
+function readServiceUrl(name: string): string {
+  const configured = process.env[name]?.trim();
+  const value =
+    !configured || (isHostedEnvironment() && isLoopbackUrl(configured))
+      ? defaultServiceUrl()
+      : configured;
   let url: URL;
   try {
     url = new URL(value);
@@ -37,17 +61,26 @@ function readServiceUrl(name: string, fallback: string): string {
   if (url.protocol !== 'http:' && url.protocol !== 'https:') {
     throw new Error(`${name} must use HTTP or HTTPS`);
   }
-  return value;
+  return value.replace(/\/$/, '');
 }
 
+const DEFAULT_FRONTEND_ORIGINS = [
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+  'http://localhost:4173',
+  'http://127.0.0.1:4173',
+  'https://ticket-manager-zeta.vercel.app'
+];
+
 function readFrontendOrigins(): string[] {
-  const raw =
-    process.env.FRONTEND_ORIGINS ??
-    'http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173';
-  const origins = raw
-    .split(',')
-    .map((origin) => origin.trim())
-    .filter(Boolean);
+  const raw = process.env.FRONTEND_ORIGINS ?? DEFAULT_FRONTEND_ORIGINS.join(',');
+  const origins = [
+    ...new Set(
+      [...raw.split(','), ...DEFAULT_FRONTEND_ORIGINS]
+        .map((origin) => origin.trim())
+        .filter(Boolean)
+    )
+  ];
 
   if (origins.length === 0) {
     throw new Error('FRONTEND_ORIGINS must include at least one origin');
@@ -82,8 +115,8 @@ function readConfig(): GatewayConfig {
   return {
     port,
     jwtSecret,
-    userAppUrl: readServiceUrl('USER_APP_URL', 'http://localhost:3001'),
-    agentAppUrl: readServiceUrl('AGENT_APP_URL', 'http://localhost:3001'),
+    userAppUrl: readServiceUrl('USER_APP_URL'),
+    agentAppUrl: readServiceUrl('AGENT_APP_URL'),
     frontendOrigins: readFrontendOrigins()
   };
 }
@@ -244,5 +277,6 @@ if (require.main === module) {
 
   app.listen(config.port, () => {
     console.log(`API gateway listening on port ${config.port}`);
+    console.log(`Proxying user app at ${config.userAppUrl}`);
   });
 }

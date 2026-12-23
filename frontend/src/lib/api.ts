@@ -9,7 +9,12 @@ import type {
   TicketStats,
 } from './types'
 
-const API_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:3000').replace(/\/$/, '')
+const PRODUCTION_API_URL = 'https://ticket-api-gateway.onrender.com'
+const LOCAL_API_URL = 'http://localhost:3000'
+const API_URL = (
+  import.meta.env.VITE_API_URL ??
+  (import.meta.env.PROD ? PRODUCTION_API_URL : LOCAL_API_URL)
+).replace(/\/$/, '')
 const TOKEN_KEY = 'lumen.token'
 
 export class ApiError extends Error {
@@ -49,7 +54,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   try {
     response = await fetch(`${API_URL}${path}`, { ...options, headers })
   } catch {
-    throw new ApiError(0, 'Cannot reach the API gateway. Start the gateway on port 3000.')
+    throw new ApiError(0, 'Cannot reach the API gateway.')
   }
 
   if (response.status === 204) {
